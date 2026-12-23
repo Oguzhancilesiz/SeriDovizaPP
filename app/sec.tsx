@@ -1,0 +1,66 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { calcStore, canCalculate } from '@/data/calc';
+import { GROUPS } from '@/data/catalog';
+import { quotesStore } from '@/data/quotes';
+import { useStore } from '@/data/store';
+import type { Quote } from '@/data/types';
+import { fmt } from '@/lib/format';
+import { lang, nameOf, t } from '@/lib/i18n';
+import { Icon } from '@/ui/Icon';
+import { tapFeedback, Tap } from '@/ui/kit';
+import { Mark } from '@/ui/Mark';
+import { Text } from '@/ui/Text';
+import { brand, useColors } from '@/ui/theme';
+
+/** Product picker of the calculator. side "product": what is sold or bought; "target": what is paid in return. */
+export default function Pick() {
+  const c = useColors();
+  const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
+  const { side } = useLocalSearchParams<{ side: 'product' | 'target' }>();
+  const codes = useStore(quotesStore, s => s.codes);
+  const { product, target, mode } = useStore(calcStore, s => s);
+  const forTarget = side === 'target';
+  const current = forTarget ? target : product;
+  const other = forTarget ? product : target;
+  const all = codes.map(code => quotesStore.get().byCode[code]).filter((q): q is Quote => !!q && canCalculate(q));
+
+  const choose = (code: string | null) => {
+    tapFeedback();
+    if (forTarget) calcStore.set({ target: code });
+    // The same product on both sides makes no sense: the other side falls back to lira.
+    else if (code) calcStore.set({ product: code, target: code === other ? null : target });
+    router.back();
+  };
+  const row = (code: string | null, mark: React.ReactNode, name: string, value: string) => (
+    <Tap key={code ?? 'tl'} accessibilityState={{ selected: code === current }} onPress={() => choose(code)} style={{ minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderColor: c.line }}>
+      {mark}
+      <Text w="semibold" style={{ flex: 1 }}>{name}</Text>
+      <Text num color={c.muted}>{value}</Text>
+      <View style={{ width: 22 }}>{code === current && <Icon name="check" color={c.accent} />}</View>
+    </Tap>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: 10 }}>
+      <View style={{ width: 40, height: 5, borderRadius: 5, backgroundColor: c.handle, alignSelf: 'center', marginBottom: 16 }} />
+      <Text w="bold" size={22} style={{ paddingHorizontal: 18, marginBottom: 10 }}>{forTarget ? t.pickTarget : t.pickProduct}</Text>
+      <ScrollView nestedScrollEnabled contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: bottom + 20 }}>
+        {forTarget &&
+          row(null, <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.dark ? brand.green2 : brand.green, alignItems: 'center', justifyContent: 'center' }}><Text w="semibold" color="#ffffff">₺</Text></View>, t.lira, '')}
+        {GROUPS.map(g => {
+          const items = all.filter(q => q.group === g && !(forTarget && q.code === other));
+          if (!items.length) return null;
+          return (
+            <View key={g}>
+              <Text size={14} color={c.muted} style={{ paddingTop: 18, paddingBottom: 8 }}>{t[g]}</Text>
+              {items.map(q => row(q.code, <Mark icon={q.icon} size={34} />, nameOf(q).name, fmt((mode === 'sell') !== forTarget ? q.bid : q.ask, q.decimals, lang)))}
+            </View>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
