@@ -8,7 +8,7 @@ import { SITE } from '@/data/api';
 import { configStore } from '@/data/config';
 import { prefsStore } from '@/data/prefs';
 import { useStore } from '@/data/store';
-import { t } from '@/lib/i18n';
+import { hoursOf, t } from '@/lib/i18n';
 import { Icon, type IconName } from '@/ui/Icon';
 import { Button, Guilloche, Tap, toast, ToastHost } from '@/ui/kit';
 import { Text } from '@/ui/Text';
@@ -58,7 +58,7 @@ export default function Shop() {
           </View>
         </View>
         <View style={{ paddingHorizontal: 18, paddingTop: 4 }}>
-          {contact.hours.map(h => <Line key={h.label + h.value} icon="clock" title={h.label} sub={h.value} />)}
+          {contact.hours.map(h => hoursOf(h)).map(h => <Line key={h.label + h.value} icon="clock" title={h.label} sub={h.value} />)}
           <Line icon="phone" title={contact.phone} sub={t.callHint} onPress={() => open(contact.phoneLink)} />
           <Line icon="id" title={t.idTitle} sub={t.idText} />
           <Line icon="counter" title={t.counterTitle} sub={t.counterText} />

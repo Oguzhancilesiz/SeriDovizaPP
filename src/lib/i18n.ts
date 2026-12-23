@@ -203,3 +203,16 @@ export function nameOf(q: Pick<Quote, 'code' | 'name' | 'sub'>): { name: string;
 
 /** "1 dolar", "1 gram altın": lower case inside a sentence. */
 export const inSentence = (name: string) => name.toLocaleLowerCase(lang === 'tr' ? 'tr-TR' : 'en-US');
+
+const enHours: Record<string, string> = {
+  'Hafta içi': 'Weekdays', 'Hafta sonu': 'Weekend', 'Her gün': 'Every day', 'Yaz dönemi': 'Summer',
+  Pazartesi: 'Monday', Salı: 'Tuesday', Çarşamba: 'Wednesday', Perşembe: 'Thursday', Cuma: 'Friday', Cumartesi: 'Saturday', Pazar: 'Sunday',
+};
+
+/** Opening hours come from the site in Turkish; the common forms are translated, anything else is shown as written. */
+export function hoursOf(h: { label: string; value: string }, to: Lang = lang): { label: string; value: string } {
+  if (to === 'tr') return h;
+  const label = h.label.split(' - ').map(x => enHours[x] ?? x).join(' - ');
+  const value = h.value.replace(/^(\d\d:\d\d)['’]\p{L}+ kadar açık$/u, 'Open until $1').replace(/^Kapalı$/i, 'Closed');
+  return { label, value };
+}
