@@ -56,7 +56,9 @@ The app only shows prices, you cannot trade in it. Prices are for information an
 
 ## Diğer alanlar
 
-- Kategori: Finans. Yaş: 4+ / herkes. Ücretsiz, reklam ve satın alma yok.
+- Kategori: Finans. Yaş: 4+ / herkes. Ücretsiz, satın alma yok, **reklam var** (Google AdMob; Play'de "Reklam içerir: Evet").
 - Gizlilik adresi: https://seridoviz.com/Home/Gizlilik
 - Destek adresi: https://seridoviz.com/Contact
-- Toplanan veri: yok. Uygulama hesap, izleme veya analiz içermez, ayarlar telefonda durur.
+- Pazarlama / geliştirici sitesi: https://seridoviz.com (AdMob, /app-ads.txt dosyasını buradan okur; boş bırakma)
+- App Store gizlilik etiketi: hesap yok. AdMob nedeniyle: Cihaz kimliği ve Reklam verileri (izleme için kullanılır), Kaba konum, Ürün etkileşimi, Çökme/performans/tanılama verileri; amaç Üçüncü taraf reklamcılık ve Analiz, kimliğe bağlı değil. İzleme izni (ATT) sorulur.
+- Google Play veri güvenliği: Yaklaşık konum, Uygulama etkileşimleri, Kilitlenme/tanılama, Cihaz kimlikleri; toplanır ve paylaşılır; amaç Reklam, Analiz, Sahtekarlığı önleme; aktarımda şifreli. Reklam kimliği kullanımı: Evet, reklam.

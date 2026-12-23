@@ -7,9 +7,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { loadConfig } from '@/data/config';
 import { startFeed } from '@/data/feed';
+import { loadHabits } from '@/data/habits';
 import { loadPrefs, prefsStore } from '@/data/prefs';
 import { useStore } from '@/data/store';
 import { useColors } from '@/ui/theme';
+import { Shortcuts } from '@/ui/Shortcuts';
 import { UpdateGate } from '@/ui/UpdateGate';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -32,6 +34,7 @@ export default function Root() {
   useEffect(() => {
     loadPrefs();
     loadConfig();
+    loadHabits();
     return startFeed();
   }, []);
   useEffect(() => {
@@ -49,7 +52,9 @@ export default function Root() {
           <Stack.Screen name="urun/[code]" options={sheet} />
           <Stack.Screen name="sec" options={{ ...sheet, sheetAllowedDetents: [0.75, 1] }} />
           <Stack.Screen name="gorunum" options={sheet} />
+          <Stack.Screen name="sirala" options={sheet} />
         </Stack>
+        <Shortcuts />
       </UpdateGate>
     </GestureHandlerRootView>
   );

@@ -8,13 +8,27 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0f332c",
     "icon": "./assets/images/icon.png",
-    "locales": { "tr": "./locales/tr.json", "en": "./locales/en.json" },
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.seridoviz.app",
       "buildNumber": "1",
-      "config": { "usesNonExemptEncryption": false },
-      "infoPlist": { "CFBundleDevelopmentRegion": "en", "CFBundleAllowMixedLocalizations": true, "UIViewControllerBasedStatusBarAppearance": true, "UIStatusBarStyle": "UIStatusBarStyleLightContent" }
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleAllowMixedLocalizations": true,
+        "UIViewControllerBasedStatusBarAppearance": true,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
+      },
+      "appleTeamId": "A53G9GSWB7",
+      "associatedDomains": [
+        "applinks:seridoviz.com"
+      ]
     },
     "android": {
       "package": "com.seridoviz.app",
@@ -24,15 +38,62 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "monochromeImage": "./assets/images/adaptive-mono.png",
         "backgroundColor": "#0f332c"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "seridoviz.com",
+              "pathPrefix": "/uygulama"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
-    "web": { "favicon": "./assets/images/play-icon-512.png" },
+    "web": {
+      "favicon": "./assets/images/play-icon-512.png"
+    },
     "plugins": [
       "expo-router",
       "expo-localization",
       "expo-web-browser",
-      ["expo-splash-screen", { "image": "./assets/images/splash.png", "imageWidth": 180, "resizeMode": "contain", "backgroundColor": "#0f332c" }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#0f332c"
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "iosAppId": "ca-app-pub-9718271744556819~1784649403",
+          "androidAppId": "ca-app-pub-9718271744556819~4276090531",
+          "delayAppMeasurementInit": true,
+          "skAdNetworkItems": [
+            "cstr6suwn9.skadnetwork"
+          ]
+        }
+      ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "If you allow this, the ads you see fit you better. The app works the same either way."
+        }
+      ],
+      "expo-quick-actions"
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

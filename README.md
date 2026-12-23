@@ -1,6 +1,6 @@
 # Seri Döviz
 
-[seridoviz.com](https://seridoviz.com) fiyatlarını canlı gösteren iOS ve Android uygulaması. Üyelik, giriş ve reklam yok.
+[seridoviz.com](https://seridoviz.com) fiyatlarını canlı gösteren iOS ve Android uygulaması. Üyelik ve giriş yok. Reklamlar (AdMob) sitedeki Admin > Mobil Uygulama sayfasından yönetilir.
 
 - **Kurlar:** döviz, altın, sarrafiye, ons ve parite. Fiyatlar 2 saniyede bir yenilenir, istenen 5 ürün üste sabitlenir.
 - **Ürün:** alış, satış, 1 hafta / 1 ay / 1 yıl grafiği, paylaşma.

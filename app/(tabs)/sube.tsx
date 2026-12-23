@@ -1,9 +1,10 @@
 import { useRouter, useScrollToTop } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useRef } from 'react';
-import { Linking, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Linking, Platform, ScrollView, Share, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { privacyFormNeeded, showPrivacyForm } from '@/ads/admob';
 import { SITE } from '@/data/api';
 import { configStore } from '@/data/config';
 import { prefsStore } from '@/data/prefs';
@@ -41,6 +42,14 @@ export default function Shop() {
   const { top } = useSafeAreaInsets();
   const contact = useStore(configStore, s => s.contact);
   const theme = useStore(prefsStore, s => s.theme);
+  const appStore = useStore(configStore, s => s.appStoreUrl);
+  const hasAds = useStore(configStore, s => !!(s.ads.banner || s.ads.interstitial));
+  const [adForm, setAdForm] = useState(false);
+  useEffect(() => {
+    if (hasAds) privacyFormNeeded().then(setAdForm);
+  }, [hasAds]);
+  // The App Store address exists only after release; Google Play's is known from the app id.
+  const rate = Platform.OS === 'ios' ? appStore && `${appStore}${appStore.includes('?') ? '&' : '?'}action=write-review` : 'https://play.google.com/store/apps/details?id=com.seridoviz.app';
   const list = useRef<ScrollViewInstance>(null);
   useScrollToTop(list as unknown as Parameters<typeof useScrollToTop>[0]);
   return (
@@ -63,8 +72,13 @@ export default function Shop() {
           <Line icon="id" title={t.idTitle} sub={t.idText} />
           <Line icon="counter" title={t.counterTitle} sub={t.counterText} />
           <View style={{ height: 22 }} />
+          <Line icon="question" title={t.faq} onPress={() => page('/FAQ')} />
+          <Line icon="mail" title={t.write} onPress={() => page('/Contact')} />
+          <Line icon="share" title={t.recommend} onPress={() => Share.share({ message: t.recommendText }).catch(() => {})} />
+          {!!rate && <Line icon="star" title={t.rate} onPress={() => open(rate)} />}
           <Line icon="theme" title={t.appearance} value={t[theme]} onPress={() => router.push('/gorunum')} />
           <Line icon="shield" title={t.privacy} onPress={() => page('/Home/Gizlilik')} />
+          {adForm && <Line icon="info" title={t.adChoices} onPress={showPrivacyForm} />}
           <Text size={14} color={c.muted} style={{ marginTop: 18 }}>{t.version(appVersion)}</Text>
         </View>
       </ScrollView>

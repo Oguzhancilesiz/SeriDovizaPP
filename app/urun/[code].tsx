@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { adBreak } from '@/ads/admob';
 import { calcStore, canCalculate } from '@/data/calc';
 import { configStore } from '@/data/config';
 import { MAX_PINNED, prefsStore } from '@/data/prefs';
@@ -26,6 +28,14 @@ export default function Product() {
   const at = useStore(quotesStore, s => s.pricedAt);
   const mine = useStore(prefsStore, s => s.pinned);
   const shopBoard = useStore(configStore, s => s.pinned);
+  // Closing this page is the app's natural pause; going on to the calculator is not.
+  const busy = useRef(false);
+  useEffect(
+    () => () => {
+      if (!busy.current) adBreak();
+    },
+    [],
+  );
   if (!q)
     return (
       <Sheet>
@@ -37,8 +47,9 @@ export default function Product() {
   const pinned = pins.includes(code);
   const full = !pinned && pins.length >= MAX_PINNED;
   const bid = fmt(q.bid, q.decimals, lang), ask = fmt(q.ask, q.decimals, lang);
-  const share = () => Share.share({ message: t.shareText(n.name, bid, ask, `${day(at, lang)} ${clock(at)}`) }).catch(() => {});
+  const share = () => Share.share({ message: t.shareText(n.name, bid, ask, `${day(at, lang)} ${clock(at)}`, encodeURIComponent(code)) }).catch(() => {});
   const calculate = () => {
+    busy.current = true;
     const { target } = calcStore.get();
     calcStore.set({ product: code, target: target === code ? null : target, raw: q.group === 'doviz' ? '100' : '1' });
     router.dismissTo('/hesapla');

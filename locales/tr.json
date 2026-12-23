@@ -1,1 +1,4 @@
-{ "CFBundleDisplayName": "Seri Döviz" }
+{
+  "CFBundleDisplayName": "Seri Döviz",
+  "NSUserTrackingUsageDescription": "İzin verirseniz size daha uygun reklamlar görürsünüz. Vermeseniz de uygulama aynı şekilde çalışır."
+}

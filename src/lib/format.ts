@@ -58,3 +58,12 @@ export function isOlder(current: string, required: string): boolean {
   }
   return false;
 }
+
+/** "2026-12-23" in the phone's time zone. */
+export function dayKey(at: number): string {
+  const d = new Date(at);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Search key: case and Turkish letters make no difference ("çeyrek" = "CEYREK"). */
+export const plain = (s: string) => s.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
