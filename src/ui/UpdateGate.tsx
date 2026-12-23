@@ -17,7 +17,7 @@ export const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 export function UpdateGate({ children }: { children: ReactNode }) {
   const min = useStore(configStore, s => s.minVersion);
   const ios = useStore(configStore, s => s.appStoreUrl);
-  if (!isOlder(appVersion, min)) return children;
+  if (!isOlder(appVersion, min)) return <>{children}</>;
   const store = ios || 'https://apps.apple.com/tr/search?term=seri%20d%C3%B6viz';
   const url = Platform.OS === 'ios' ? store : 'https://play.google.com/store/apps/details?id=com.seridoviz.app';
   return (

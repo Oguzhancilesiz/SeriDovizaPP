@@ -32,6 +32,19 @@ function change(next: Partial<Prefs>) {
 
 export const setTheme = (theme: Theme) => change({ theme });
 
+/** Moves a pinned product one place up (-1) or down (1). */
+export function movePin(code: string, by: -1 | 1) {
+  const now = [...(prefsStore.get().pinned ?? configStore.get().pinned)];
+  const from = now.indexOf(code), to = from + by;
+  if (from < 0 || to < 0 || to >= now.length) return;
+  [now[from], now[to]] = [now[to]!, now[from]!];
+  change({ pinned: now });
+}
+
+/** Puts the list back as it was before an unpin ("Geri al"). */
+export const restorePins = (pinned: string[]) => change({ pinned });
+export const pinsNow = () => prefsStore.get().pinned ?? configStore.get().pinned;
+
 /** Returns what happened, so the screen can answer the tap. */
 export function togglePin(code: string): 'pinned' | 'unpinned' | 'full' {
   const now = prefsStore.get().pinned ?? configStore.get().pinned;

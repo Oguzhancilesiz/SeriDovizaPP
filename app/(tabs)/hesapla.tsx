@@ -1,9 +1,11 @@
 import { useRouter } from 'expo-router';
+import * as StoreReview from 'expo-store-review';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { calcStore, convert } from '@/data/calc';
+import { timeToAskRating } from '@/data/habits';
 import { quotesStore } from '@/data/quotes';
 import { useStore } from '@/data/store';
 import type { Quote } from '@/data/types';
@@ -14,6 +16,12 @@ import { Guilloche, Segments, tapFeedback, Tap } from '@/ui/kit';
 import { Mark } from '@/ui/Mark';
 import { Text } from '@/ui/Text';
 import { brand } from '@/ui/theme';
+
+/** After a finished calculation, a returning user may be asked to rate the app. The store decides whether to show it. */
+async function askRating() {
+  if (Platform.OS === 'web' || !Number(calcStore.get().raw) || !(await StoreReview.hasAction().catch(() => false)) || !timeToAskRating()) return;
+  setTimeout(() => StoreReview.requestReview().catch(() => {}), 1200);
+}
 
 /** Whole coins and grams are traded in small counts, money in hundreds. */
 const quick = (q: Quote | undefined) => (q?.group === 'sarrafiye' ? [1, 2, 5, 10] : q?.group === 'altin' ? [1, 5, 10, 50] : [100, 500, 1500, 5000]);
@@ -35,7 +43,7 @@ export default function Calculate() {
   const [typing, setTyping] = useState(false);
   useEffect(() => {
     const ios = Platform.OS === 'ios';
-    const subs = [Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setTyping(true)), Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setTyping(false))];
+    const subs = [Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setTyping(true)), Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => { setTyping(false); askRating(); })];
     return () => subs.forEach(s => s.remove());
   }, []);
 

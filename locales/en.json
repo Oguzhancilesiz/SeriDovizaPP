@@ -1,1 +1,4 @@
-{ "CFBundleDisplayName": "Seri Döviz" }
+{
+  "CFBundleDisplayName": "Seri Döviz",
+  "NSUserTrackingUsageDescription": "If you allow this, the ads you see fit you better. The app works the same either way."
+}

@@ -126,22 +126,36 @@ export function Sheet({ children }: { children: ReactNode }) {
 }
 
 /* Short message at the bottom */
-const toastStore = createStore<{ id: number; text: string }>({ id: 0, text: '' });
+type Action = { label: string; run: () => void };
+const toastStore = createStore<{ id: number; text: string; action?: Action }>({ id: 0, text: '' });
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-export function toast(text: string) {
+/** With an action ("Geri al") the message stays five seconds, so there is time to press it. */
+export function toast(text: string, action?: Action) {
   clearTimeout(toastTimer);
-  toastStore.set({ id: toastStore.get().id + 1, text });
-  toastTimer = setTimeout(() => toastStore.set({ text: '' }), 2200);
+  toastStore.set({ id: toastStore.get().id + 1, text, action });
+  toastTimer = setTimeout(() => toastStore.set({ text: '', action: undefined }), action ? 5000 : 2200);
 }
 export function ToastHost({ bottom = 100 }: { bottom?: number }) {
   const text = useStore(toastStore, s => s.text);
   const id = useStore(toastStore, s => s.id);
+  const action = useStore(toastStore, s => s.action);
   if (!text) return null;
   return (
-    <Animated.View key={id} entering={FadeInDown.duration(180)} exiting={FadeOutDown.duration(160)} style={[styles.toast, { bottom }]} accessibilityLiveRegion="polite">
+    <Animated.View key={id} entering={FadeInDown.duration(180)} exiting={FadeOutDown.duration(160)} style={[styles.toast, { bottom, pointerEvents: action ? 'box-none' : 'none' }]} accessibilityLiveRegion="polite">
       <Text w="semibold" size={15} color="#ffffff">
         {text}
       </Text>
+      {action && (
+        <Tap
+          hitSlop={12}
+          onPress={() => {
+            tapFeedback();
+            toastStore.set({ text: '', action: undefined });
+            action.run();
+          }}>
+          <Text w="bold" size={15} color={brand.gold}>{action.label}</Text>
+        </Tap>
+      )}
     </Animated.View>
   );
 }
@@ -151,5 +165,5 @@ const styles = StyleSheet.create({
   outline: { backgroundColor: brand.green, borderWidth: 1.5, borderColor: '#ffffff59' },
   segments: { flexDirection: 'row', borderRadius: 13, padding: 4 },
   segment: { flex: 1, minHeight: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  toast: { position: 'absolute', alignSelf: 'center', backgroundColor: '#1a443a', borderRadius: 24, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1, borderColor: '#d3ad4c66', pointerEvents: 'none' },
+  toast: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 16, backgroundColor: '#1a443a', borderRadius: 24, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1, borderColor: '#d3ad4c66' },
 });

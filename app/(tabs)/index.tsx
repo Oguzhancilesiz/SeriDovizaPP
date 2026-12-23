@@ -3,9 +3,11 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Image, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@/ads/AdBanner';
 import { COINS, GROUPS } from '@/data/catalog';
 import { configStore } from '@/data/config';
 import { refresh } from '@/data/feed';
+import { habitsStore, tipDone } from '@/data/habits';
 import { prefsStore } from '@/data/prefs';
 import { quotesStore } from '@/data/quotes';
 import { useStore } from '@/data/store';
@@ -13,7 +15,7 @@ import type { GroupKey, Quote } from '@/data/types';
 import { clock, day, fmt, isToday } from '@/lib/format';
 import { lang, nameOf, t } from '@/lib/i18n';
 import { Icon } from '@/ui/Icon';
-import { Button, Guilloche, Price, Skeleton, tapFeedback, Tap, ToastHost } from '@/ui/kit';
+import { Button, Guilloche, Price, Skeleton, tapFeedback, Tap, toast, ToastHost } from '@/ui/kit';
 import { Coin, Mark } from '@/ui/Mark';
 import { pinWithToast } from '@/ui/pin';
 import { Text } from '@/ui/Text';
@@ -146,6 +148,7 @@ function Loading() {
 
 export default function Rates() {
   const c = useColors();
+  const router = useRouter();
   const { top } = useSafeAreaInsets();
   const codes = useStore(quotesStore, s => s.codes);
   const failed = useStore(quotesStore, s => s.failed);
@@ -153,6 +156,7 @@ export default function Rates() {
   const mine = useStore(prefsStore, s => s.pinned);
   const shopBoard = useStore(configStore, s => s.pinned);
   const notice = useStore(configStore, s => (lang === 'en' && s.noticeEn) || s.notice);
+  const tip = useStore(habitsStore, s => s.loaded && !s.tipSeen);
   const [group, setGroup] = useState<GroupKey>('doviz');
   const [pulling, setPulling] = useState(false);
   const [late, setLate] = useState(false);
@@ -166,6 +170,15 @@ export default function Rates() {
   // Resolved once per product list; prices are read by the rows themselves.
   const inGroup = useMemo(() => codes.filter(code => quotesStore.get().byCode[code]?.group === group), [codes, group]);
   const coins = group === 'sarrafiye';
+
+  const wasLate = useRef(false);
+  useEffect(() => {
+    if (late) wasLate.current = true;
+    else if (live && wasLate.current) {
+      wasLate.current = false;
+      toast(t.connected);
+    }
+  }, [late, live]);
 
   // A short reconnect after opening the app should not flash the "no connection" note.
   useEffect(() => {
@@ -200,6 +213,7 @@ export default function Rates() {
         <View style={{ flex: 1 }} />
         <Status />
       </View>
+      <View style={{ flex: 1 }}>
       <ScrollView
         ref={list}
         stickyHeaderIndices={[2]}
@@ -214,7 +228,10 @@ export default function Rates() {
             <>
               <Guilloche x={80} y={-85 - top - 60} />
               <View style={styles.boardHead}>
-                <Text size={14} color="#a9beb6" numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1 }}>{t.pinned}</Text>
+                <Tap disabled={!pinned.length} accessibilityLabel={`${t.pinned}, ${t.arrange}`} hitSlop={{ top: 14, bottom: 8 }} onPress={() => router.push('/sirala')} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text size={14} color="#a9beb6" numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }}>{t.pinned}</Text>
+                  {pinned.length > 0 && <Icon name="sort" size={16} color="#a9beb6" />}
+                </Tap>
                 <Text size={14} color="#a9beb6" style={{ width: BOARD_COL, textAlign: 'right' }}>{t.buy}</Text>
                 <Text size={14} color="#a9beb6" style={{ width: BOARD_COL, textAlign: 'right' }}>{t.sell}</Text>
               </View>
@@ -269,6 +286,15 @@ export default function Rates() {
               <Text size={15} style={{ flex: 1 }}>{notice}</Text>
             </View>
           )}
+          {has && tip && (
+            <View style={[styles.banner, { backgroundColor: c.soft }]}>
+              <Icon name="star" color={c.accent} />
+              <Text size={15} style={{ flex: 1 }}>{t.tip}</Text>
+              <Tap hitSlop={14} onPress={tipDone}>
+                <Text w="bold" size={15} color={c.accent}>{t.gotIt}</Text>
+              </Tap>
+            </View>
+          )}
           {!has && !failed && <Loading />}
           {!has && failed && (
             <View style={{ paddingVertical: 36, gap: 8 }}>
@@ -283,6 +309,8 @@ export default function Rates() {
         </View>
       </ScrollView>
       <ToastHost bottom={20} />
+      </View>
+      <AdBanner />
     </View>
   );
 }

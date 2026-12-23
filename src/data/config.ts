@@ -1,4 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+
+import { NO_ADS, readAds, type AdSettings } from '@/ads/rules';
 
 import { getJson } from './api';
 import { GROUPS, PRODUCTS } from './catalog';
@@ -17,8 +20,8 @@ const CONTACT: Contact = {
   hours: [],
 };
 
-export type ConfigState = { contact: Contact; pinned: string[]; minVersion: string; notice: string; noticeEn: string; appStoreUrl: string };
-export const configStore = createStore<ConfigState>({ contact: CONTACT, pinned: ['USDTRY', 'EURTRY', 'GRAM ALTIN'], minVersion: '', notice: '', noticeEn: '', appStoreUrl: '' });
+export type ConfigState = { contact: Contact; pinned: string[]; minVersion: string; notice: string; noticeEn: string; appStoreUrl: string; ads: AdSettings };
+export const configStore = createStore<ConfigState>({ contact: CONTACT, pinned: ['USDTRY', 'EURTRY', 'GRAM ALTIN'], minVersion: '', notice: '', noticeEn: '', appStoreUrl: '', ads: NO_ADS });
 
 const isProduct = (p: Product) => !!p?.code && !!p.name && GROUPS.includes(p.group) && Number.isInteger(p.decimals) && p.decimals >= 0 && p.decimals <= 6;
 
@@ -43,6 +46,7 @@ export function mergeConfig(r: RemoteConfig): { products: Product[]; state: Conf
       notice: r.notice?.trim() ?? '',
       noticeEn: r.noticeEn?.trim() ?? '',
       appStoreUrl: https(r.appStoreUrl) ?? '',
+      ads: readAds(r.ads, Platform.OS),
     },
   };
 }

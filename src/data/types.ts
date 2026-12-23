@@ -1,4 +1,6 @@
 /** GET /api/quotes/live and the "quotesUpdated" message of /rateHub (same body). */
+import type { RemoteAds } from '@/ads/rules';
+
 export type LiveResponse = {
   success?: boolean;
   timestamp?: string;
@@ -26,4 +28,5 @@ export type RemoteConfig = {
   notice?: string;
   noticeEn?: string;
   appStoreUrl?: string;
+  ads?: RemoteAds;
 };
