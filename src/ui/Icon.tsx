@@ -1,0 +1,33 @@
+import Svg, { Path } from 'react-native-svg';
+
+const circle = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+
+const paths = {
+  rates: 'M3 3v18h18M7 15l4-5 3 3 6-7',
+  calc: 'M6.5 3h11A2.5 2.5 0 0 1 20 5.500v13a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 18.500v-13A2.500 2.500 0 0 1 6.500 3zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',
+  pin: `M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z${circle(12, 10, 3)}`,
+  right: 'm9 6 6 6-6 6',
+  down: 'm6 9 6 6 6-6',
+  check: 'm5 12.500 4.500 4.500L19 7.500',
+  close: 'M6 6l12 12M18 6 6 18',
+  phone: 'M22 16.900v3a2 2 0 0 1-2.200 2 19.800 19.800 0 0 1-8.600-3.100 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2z',
+  clock: `${circle(12, 12, 9)}M12 7v5l3 2`,
+  star: 'm12 3 2.800 5.700 6.200.9-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.9z',
+  id: `M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z${circle(8, 11, 2)}M5 16c.6-1.300 1.700-2 3-2s2.400.7 3 2M14 10h5M14 14h4`,
+  counter: 'M4 10h16v10H4zM6 10l1-6h10l1 6M8 14h2M14 14h2M8 17h8',
+  share: 'M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8',
+  theme: circle(12, 12, 9),
+  shield: 'M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z',
+  offline: 'M3 3l18 18M8.500 15.500a5 5 0 0 1 7 0M5 12a10 10 0 0 1 4-2.300M19 12a10 10 0 0 0-5-2.700M12 19h.01',
+  info: `${circle(12, 12, 9)}M12 11v5M12 8h.01`,
+};
+export type IconName = keyof typeof paths;
+
+export function Icon({ name, color, size = 22, fill = 'none' }: { name: IconName; color: string; size?: number; fill?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d={paths[name]} />
+      {name === 'theme' && <Path d="M12 3a9 9 0 0 1 0 18z" fill={color} />}
+    </Svg>
+  );
+}

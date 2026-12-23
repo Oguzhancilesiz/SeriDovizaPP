@@ -1,37 +1,40 @@
-# SeriDoviz (mobil)
+# Seri Döviz
 
-Canlı altın ve döviz kurlarını gösteren, döviz çevirici içeren .NET MAUI mobil uygulaması (Android / iOS).
+[seridoviz.com](https://seridoviz.com) fiyatlarını canlı gösteren iOS ve Android uygulaması. Üyelik, giriş ve reklam yok.
 
-Kurlar [SeriGold](https://github.com/Oguzhancilesiz/SeriGold) backend'inden REST ile çekilir, SignalR ile anlık güncellenir.
+- **Kurlar:** döviz, altın, sarrafiye, ons ve parite. Fiyatlar 2 saniyede bir yenilenir, istenen 5 ürün üste sabitlenir.
+- **Ürün:** alış, satış, 1 hafta / 1 ay / 1 yıl grafiği, paylaşma.
+- **Hesapla:** bozdururken alış, alırken satış fiyatıyla.
+- **Şube:** adres, yol tarifi, telefon, görünüm (açık / koyu).
 
-## Ekranlar
-
-- **Altın:** gram, çeyrek, yarım vb. alış/satış fiyatları ve değişim yüzdesi
-- **Döviz:** başlıca kurlar, yükseliş/düşüşe göre renklendirme
-- **Çevirici:** kurlar arasında anlık dönüşüm
-
-## Teknolojiler
-
-- .NET MAUI
-- MVVM: CommunityToolkit.Mvvm (`ObservableObject`, `RelayCommand`)
-- Refit ile tip güvenli REST istemcisi (`ISeriDovizApi`)
-- SignalR Client ile gerçek zamanlı kur güncellemeleri
-- Value converter'lar (değişime göre renk, yüzde formatı)
+Türkçe telefonda Türkçe, diğerlerinde İngilizce açılır.
 
 ## Yapı
 
-```
-SeriDoviz/
-  Services/    → ISeriDovizApi (Refit), RatesService
-  ViewModels/  → AltinViewModel, DovizViewModel, CeviriciViewModel
-  Views/       → AltinPage, DovizPage, CeviriciPage
-  Converters/  → ChangeToColor, PercentText, NullToBool
-```
+Expo SDK 58, expo-router, TypeScript.
+
+| Klasör | İçerik |
+| --- | --- |
+| `app/` | Ekranlar |
+| `src/data/` | Canlı fiyat akışı, ürün listesi, ayarlar, hesaplama |
+| `src/lib/` | Sayı ve tarih biçimi, metinler |
+| `src/ui/` | Renkler, yazı, simgeler, ortak parçalar |
+
+Sitenin herkese açık uçları kullanılır, anahtar gerekmez. **Bu depo herkese açıktır, anahtar veya parola eklemeyin.**
+
+| Uç | Ne için |
+| --- | --- |
+| `/rateHub` (SignalR, `quotesUpdated`) | Canlı fiyat |
+| `GET /api/quotes/live` | İlk açılış ve bağlantı susunca |
+| `GET /api/quotes/history?symbol=&range=` | Grafik |
+| `GET /api/app/config` | Ürün adları, sabit ürünler, şube bilgisi, duyuru, en düşük sürüm. Yoksa uygulamadaki kopya kullanılır |
 
 ## Çalıştırma
 
-```bash
-git clone https://github.com/Oguzhancilesiz/SeriDovizaPP.git
-cd SeriDovizaPP
-dotnet build SeriDoviz/SeriDoviz.csproj -t:Run -f net9.0-android
 ```
+npm install
+npm start
+npm run typecheck && npm run lint && npm test
+```
+
+`EXPO_PUBLIC_SITE_URL` ile başka bir adrese bağlanır. iOS derlemesi Mac'te yerel yapılır.
