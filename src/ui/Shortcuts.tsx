@@ -8,9 +8,9 @@ import { t } from '@/lib/i18n';
 
 const ios = Platform.OS === 'ios';
 const items = [
-  { id: 'calc', title: t.calculate, icon: ios ? 'symbol:plusminus' : undefined },
-  { id: 'map', title: t.directions, icon: ios ? 'symbol:mappin.and.ellipse' : undefined },
-  { id: 'call', title: t.call, icon: ios ? 'symbol:phone' : undefined },
+  { id: 'calc', title: t.calculate, icon: ios ? 'symbol:plusminus' : 'kisayol_calc' },
+  { id: 'map', title: t.directions, icon: ios ? 'symbol:mappin.and.ellipse' : 'kisayol_map' },
+  { id: 'call', title: t.call, icon: ios ? 'symbol:phone' : 'kisayol_call' },
 ];
 
 /** Menu shown when the app's icon is held on the home screen. */
