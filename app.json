@@ -94,6 +94,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "oguzclsz",
+    "extra": {
+      "eas": {
+        "projectId": "eba39191-4857-4345-ade8-0de43c5eeaf7"
+      }
     }
   }
 }
