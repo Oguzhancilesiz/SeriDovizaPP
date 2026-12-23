@@ -11,10 +11,11 @@ const PLAIN_START = `if (savedInstanceState != null) {
     `;
 
 // The shortcut or link that caused the rebuild arrives here before React runs, and Expo drops it then.
-// Keep it as the first one; once React runs, Expo's own listeners do the work.
+// Keep it as the first one; once React runs, Expo's own listeners do the work. The context object exists
+// a moment before React runs, so checking it for null is not enough.
 const NEW_INTENT = `
   override fun onNewIntent(intent: android.content.Intent) {
-    if ((application as com.facebook.react.ReactApplication).reactHost?.currentReactContext == null) {
+    if ((application as com.facebook.react.ReactApplication).reactHost?.currentReactContext?.hasActiveReactInstance() != true) {
       setIntent(intent)
       expo.modules.linking.ExpoLinkingModule.initialURL = intent.data
       expo.modules.quickactions.QuickActionsSingleton.launchAction =
