@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,6 +28,16 @@ export default function Calculate() {
   const loaded = useStore(quotesStore, s => s.codes.length > 0);
   const amount = Number(raw) || 0;
   const ready = p && (!target || g);
+  const result = !amount ? t.enterAmount : !ready ? '…' : `${fmt(convert(amount, mode, p, g ?? null), 2, lang)} ${g ? inSentence(nameOf(g).name) : '₺'}`;
+  const resultLabel = mode === 'sell' ? t.wePay : t.youPay;
+
+  // The keyboard covers the result, so while typing it is shown in a bar right above the keys.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const subs = [Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setTyping(true)), Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setTyping(false))];
+    return () => subs.forEach(s => s.remove());
+  }, []);
 
   const field = (label: string, onPress: () => void, q: Quote | undefined, lira?: boolean) => (
     <View style={{ flex: lira ? 1.18 : 1 }}>
@@ -41,7 +51,7 @@ export default function Calculate() {
   );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: brand.green }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: brand.green }}>
       <Guilloche x={-7} y={519} size={1088} />
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: top + 14, paddingHorizontal: 18, paddingBottom: 28 }}>
         <Text w="display" size={31} color={brand.onGreen} accessibilityRole="header">{t.howMuch}</Text>
@@ -56,7 +66,8 @@ export default function Calculate() {
             value={display(raw, lang)}
             onChangeText={x => calcStore.set({ raw: parseAmount(x, raw, lang) })}
             keyboardType="decimal-pad"
-            returnKeyType="done"
+            // On iOS "done" would add a second bar above the keys, in the wrong language.
+            returnKeyType={Platform.OS === 'android' ? 'done' : undefined}
             placeholder="0"
             placeholderTextColor="#ffffff59"
             selectionColor={brand.gold}
@@ -86,10 +97,10 @@ export default function Calculate() {
           {field(mode === 'sell' ? t.inReturn : t.payWith, () => router.push({ pathname: '/sec', params: { side: 'target' } }), g, true)}
         </View>
 
-        <View style={styles.result} accessibilityLiveRegion="polite">
-          <Text size={15} color={brand.onGreenMuted}>{mode === 'sell' ? t.wePay : t.youPay}</Text>
+        <View style={[styles.result, typing && { opacity: 0 }]} accessibilityLiveRegion="polite">
+          <Text size={15} color={brand.onGreenMuted}>{resultLabel}</Text>
           <Text w="bold" num size={40} color={brand.gold} numberOfLines={1} adjustsFontSizeToFit style={{ marginVertical: 3, letterSpacing: -0.6 }}>
-            {!amount ? t.enterAmount : !ready ? '…' : `${fmt(convert(amount, mode, p, g ?? null), 2, lang)} ${g ? inSentence(nameOf(g).name) : '₺'}`}
+            {result}
           </Text>
           {p ? (
             <Text size={15} num color={brand.onGreenMuted}>{t.unit(inSentence(nameOf(p).name), fmt(mode === 'sell' ? p.bid : p.ask, p.decimals, lang))}</Text>
@@ -98,6 +109,17 @@ export default function Calculate() {
           )}
         </View>
       </ScrollView>
+      {typing && (
+        <View style={styles.bar} accessibilityLiveRegion="polite">
+          <View style={{ flex: 1 }}>
+            <Text size={14} color={brand.onGreenMuted}>{resultLabel}</Text>
+            <Text w="bold" num size={26} color={brand.gold} numberOfLines={1} adjustsFontSizeToFit style={{ letterSpacing: -0.4 }}>{result}</Text>
+          </View>
+          <Tap onPress={() => Keyboard.dismiss()} style={styles.done}>
+            <Text w="bold" color={brand.onGold}>{t.done}</Text>
+          </Tap>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -109,5 +131,7 @@ const styles = StyleSheet.create({
   chip: { flex: 1, minHeight: 44, borderRadius: 11, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: brand.green2, alignItems: 'center', justifyContent: 'center' },
   select: { marginTop: 7, minHeight: 54, borderRadius: 12, backgroundColor: '#ffffff', flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12 },
   tl: { width: 28, height: 28, borderRadius: 14, backgroundColor: brand.green, alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 9, backgroundColor: brand.green3, borderTopWidth: 1, borderColor: '#ffffff2e' },
+  done: { minHeight: 44, borderRadius: 11, paddingHorizontal: 18, justifyContent: 'center', backgroundColor: brand.gold },
   result: { marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderColor: '#ffffff2e' },
 });

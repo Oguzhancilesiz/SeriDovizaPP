@@ -44,7 +44,7 @@ export default function Root() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="light" />
       <UpdateGate>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+        <Stack screenOptions={{ headerShown: false, statusBarStyle: 'light', contentStyle: { backgroundColor: c.bg } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="urun/[code]" options={sheet} />
           <Stack.Screen name="sec" options={{ ...sheet, sheetAllowedDetents: [0.75, 1] }} />
