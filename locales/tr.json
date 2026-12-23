@@ -1,4 +1,6 @@
 {
-  "CFBundleDisplayName": "Seri Döviz",
-  "NSUserTrackingUsageDescription": "İzin verirseniz size daha uygun reklamlar görürsünüz. Vermeseniz de uygulama aynı şekilde çalışır."
+  "ios": {
+    "CFBundleDisplayName": "Seri Döviz",
+    "NSUserTrackingUsageDescription": "İzin verirseniz size daha uygun reklamlar görürsünüz. Vermeseniz de uygulama aynı şekilde çalışır."
+  }
 }
