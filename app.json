@@ -95,7 +95,8 @@
           "userTrackingPermission": "If you allow this, the ads you see fit you better. The app works the same either way."
         }
       ],
-      "expo-quick-actions"
+      "expo-quick-actions",
+      "./plugins/room-kurali"
     ],
     "experiments": {
       "typedRoutes": true
