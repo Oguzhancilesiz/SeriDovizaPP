@@ -95,7 +95,25 @@
           "userTrackingPermission": "If you allow this, the ads you see fit you better. The app works the same either way."
         }
       ],
-      "expo-quick-actions",
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "kisayol_calc": {
+              "foregroundImage": "./assets/images/kisayol-calc.png",
+              "backgroundColor": "#0f332c"
+            },
+            "kisayol_map": {
+              "foregroundImage": "./assets/images/kisayol-map.png",
+              "backgroundColor": "#0f332c"
+            },
+            "kisayol_call": {
+              "foregroundImage": "./assets/images/kisayol-call.png",
+              "backgroundColor": "#0f332c"
+            }
+          }
+        }
+      ],
       "./plugins/room-kurali"
     ],
     "experiments": {

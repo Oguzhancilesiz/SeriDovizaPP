@@ -38,6 +38,7 @@ describe('links', () => {
     expect(routeOf('/uygulama?urun=USDTRY')).toBe('/urun/USDTRY');
     expect(routeOf('https://seridoviz.com/uygulama')).toBe('/');
     expect(routeOf('https://seridoviz.com/uygulama?urun=%E0%A4%A')).toBe('/');
+    expect(routeOf('seridoviz://uygulama?urun=EURTRY')).toBe('/urun/EURTRY');
     expect(routeOf('/hesapla')).toBe('/hesapla');
     expect(routeOf('/uygulamalar')).toBe('/uygulamalar');
   });
