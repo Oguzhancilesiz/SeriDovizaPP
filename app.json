@@ -114,7 +114,8 @@
           }
         }
       ],
-      "./plugins/room-kurali"
+      "./plugins/room-kurali",
+      "./plugins/geri-gelis"
     ],
     "experiments": {
       "typedRoutes": true
