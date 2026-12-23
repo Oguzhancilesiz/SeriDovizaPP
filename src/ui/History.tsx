@@ -18,6 +18,8 @@ type Answer = { success: boolean; points?: { time: string; bid: number; ask: num
 type Result = { points: Point[] } | 'failed';
 
 const H = 180;
+/** The site records a price every hour; with only a few of them the chart would be a meaningless flat line. */
+const ENOUGH = 6;
 const kept = new Map<string, { at: number; result: Result }>();
 
 async function load(symbol: string, range: Range): Promise<Result> {
@@ -71,6 +73,9 @@ export function History({ quote }: { quote: Quote }) {
     const y = (n: number) => 12 + ((hi - n) / (hi - lo)) * (base - 24);
     const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(p).toFixed(1)} ${y(p.ask).toFixed(1)}`).join('');
     const near = touch === null ? points[points.length - 1]! : points.reduce((a, b) => (Math.abs(x(b) - touch) < Math.abs(x(a) - touch) ? b : a));
+    // On a nearly flat line the rounded values repeat; each is written once.
+    const marks = [lo, hi, (lo + hi) / 2].filter((n, i, all) => all.findIndex(m => text(m) === text(n)) === i);
+    const edge = (at: number) => (day(t0, lang) === day(t1, lang) ? clock(at) : day(at, lang));
     const label = { fontFamily: 'Archivo-Regular', fontSize: 13, fill: c.muted } as const;
     return (
       <>
@@ -81,15 +86,15 @@ export function History({ quote }: { quote: Quote }) {
           {[lo, (lo + hi) / 2, hi].map(n => (
             <Line key={n} x1={4} x2={4 + plot} y1={y(n)} y2={y(n)} stroke={c.line} />
           ))}
-          {[lo, (lo + hi) / 2, hi].map(n => (
+          {marks.map(n => (
             <SvgText key={n} x={4 + plot + 9} y={y(n) + 4} {...label}>{text(n)}</SvgText>
           ))}
           <Path d={`${line}L${x(points[points.length - 1]!)} ${base}L4 ${base}Z`} fill={brand.gold} opacity={0.16} />
           <Path d={line} fill="none" stroke={c.chart} strokeWidth={2.5} strokeLinejoin="round" />
           {touch !== null && <Line x1={x(near)} x2={x(near)} y1={8} y2={base} stroke={c.muted} strokeDasharray="3 4" />}
           <Circle cx={x(near)} cy={y(near.ask)} r={5} fill={c.chart} />
-          <SvgText x={4} y={H - 6} {...label}>{day(t0, lang)}</SvgText>
-          <SvgText x={4 + plot} y={H - 6} textAnchor="end" {...label}>{day(t1, lang)}</SvgText>
+          <SvgText x={4} y={H - 6} {...label}>{edge(t0)}</SvgText>
+          <SvgText x={4 + plot} y={H - 6} textAnchor="end" {...label}>{edge(t1)}</SvgText>
         </Svg>
       </>
     );
@@ -101,8 +106,8 @@ export function History({ quote }: { quote: Quote }) {
       <View
         style={{ height: H + 26, justifyContent: 'center' }}
         onLayout={e => setWidth(e.nativeEvent.layout.width)}
-        onStartShouldSetResponder={() => points.length > 1}
-        onMoveShouldSetResponder={() => points.length > 1}
+        onStartShouldSetResponder={() => points.length >= ENOUGH}
+        onMoveShouldSetResponder={() => points.length >= ENOUGH}
         onResponderTerminationRequest={() => false}
         onResponderGrant={e => setTouch(e.nativeEvent.locationX)}
         onResponderMove={e => setTouch(e.nativeEvent.locationX)}
@@ -111,7 +116,7 @@ export function History({ quote }: { quote: Quote }) {
         <View style={{ pointerEvents: 'none' }}>
           {!result ? (
             <ActivityIndicator color={c.accent} />
-          ) : points.length > 1 ? (
+          ) : points.length >= ENOUGH ? (
             chart()
           ) : (
             <Text color={c.muted} style={{ textAlign: 'center', paddingHorizontal: 24 }}>{result === 'failed' ? t.historyFailed : t.historySoon}</Text>

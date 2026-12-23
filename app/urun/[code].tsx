@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Share, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { calcStore, canCalculate } from '@/data/calc';
 import { configStore } from '@/data/config';
@@ -10,7 +11,7 @@ import { clock, day, fmt } from '@/lib/format';
 import { inSentence, lang, nameOf, t } from '@/lib/i18n';
 import { History } from '@/ui/History';
 import { Icon } from '@/ui/Icon';
-import { Button, Price, Sheet, Tap } from '@/ui/kit';
+import { Button, Price, Sheet, Tap, ToastHost } from '@/ui/kit';
 import { Mark } from '@/ui/Mark';
 import { pinWithToast } from '@/ui/pin';
 import { Text } from '@/ui/Text';
@@ -19,6 +20,7 @@ import { brand, useColors } from '@/ui/theme';
 export default function Product() {
   const c = useColors();
   const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
   const { code } = useLocalSearchParams<{ code: string }>();
   const q = useStore(quotesStore, s => s.byCode[code]);
   const at = useStore(quotesStore, s => s.pricedAt);
@@ -71,6 +73,7 @@ export default function Product() {
       </View>
       <History quote={q} />
       {canCalculate(q) && <Button label={t.calcProduct(lang === 'en' ? inSentence(n.name) : n.name)} onPress={calculate} style={{ marginTop: 14 }} />}
+      <ToastHost bottom={bottom + 84} />
     </Sheet>
   );
 }

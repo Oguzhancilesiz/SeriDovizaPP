@@ -44,10 +44,13 @@ export default function Pick() {
     </Tap>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: 10 }}>
-      <View style={{ width: 40, height: 5, borderRadius: 5, backgroundColor: c.handle, alignSelf: 'center', marginBottom: 16 }} />
-      <Text w="bold" size={22} style={{ paddingHorizontal: 18, marginBottom: 10 }}>{forTarget ? t.pickTarget : t.pickProduct}</Text>
-      <ScrollView nestedScrollEnabled contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: bottom + 20 }}>
+    // The native sheet sizes the list itself: it must be the second child, after one header view.
+    <>
+      <View collapsable={false} style={{ backgroundColor: c.bg, paddingTop: 10 }}>
+        <View style={{ width: 40, height: 5, borderRadius: 5, backgroundColor: c.handle, alignSelf: 'center', marginBottom: 16 }} />
+        <Text w="bold" size={22} style={{ paddingHorizontal: 18, marginBottom: 10 }}>{forTarget ? t.pickTarget : t.pickProduct}</Text>
+      </View>
+      <ScrollView nestedScrollEnabled style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: bottom + 20 }}>
         {forTarget &&
           row(null, <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.dark ? brand.green2 : brand.green, alignItems: 'center', justifyContent: 'center' }}><Text w="semibold" color="#ffffff">₺</Text></View>, t.lira, '')}
         {GROUPS.map(g => {
@@ -61,6 +64,6 @@ export default function Pick() {
           );
         })}
       </ScrollView>
-    </View>
+    </>
   );
 }

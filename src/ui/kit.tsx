@@ -8,7 +8,7 @@ import { createStore, useStore } from '@/data/store';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
-import { brand, useColors } from './theme';
+import { brand, onGreen, useColors } from './theme';
 
 export const tapFeedback = () => {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
@@ -74,8 +74,9 @@ export function Guilloche({ x, y, size = 430 }: { x: number; y: number; size?: n
 }
 
 /** Price cell: flashes green or red for a moment when the value changes, like the board in the shop. */
-export function Price({ value, text, color, size, width, align = 'right' }: { value: number; text: string; color: string; size: number; width?: number; align?: 'left' | 'right' }) {
-  const c = useColors();
+export function Price({ value, text, color, size, width, align = 'right', green }: { value: number; text: string; color: string; size: number; width?: number; align?: 'left' | 'right'; green?: boolean }) {
+  const themed = useColors();
+  const c = green ? onGreen : themed;
   const flash = useSharedValue(0);
   const dir = useSharedValue(0);
   const last = useSharedValue(value);

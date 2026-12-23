@@ -54,14 +54,24 @@ const spoken = (q: Quote) => `${nameOf(q).name}, ${t.buy} ${fmt(q.bid, q.decimal
 
 const BoardRow = memo(function BoardRow({ code, first }: { code: string; first: boolean }) {
   const q = useStore(quotesStore, s => s.byCode[code]);
-  const open = useOpen(code);
+  const { onPress } = useOpen(code);
+  const held = useRef(false);
   if (!q) return null;
+  // Unpinning removes this row. Done when the finger lifts: a row removed while still touched swallows the next tap.
+  const hold = () => {
+    held.current = true;
+    tapFeedback();
+  };
+  const release = () => {
+    if (held.current) pinWithToast(code, false);
+    held.current = false;
+  };
   return (
-    <Tap {...open} accessibilityLabel={spoken(q)} style={[styles.boardRow, !first && styles.boardLine]}>
+    <Tap onPress={onPress} onLongPress={hold} onPressOut={release} accessibilityLabel={spoken(q)} style={[styles.boardRow, !first && styles.boardLine]}>
       <Mark icon={q.icon} size={30} />
       <Text w="semibold" color={brand.onGreen} style={{ flex: 1 }} numberOfLines={2}>{nameOf(q).name}</Text>
-      <Price value={q.bid} text={fmt(q.bid, q.decimals, lang)} color={brand.onGreen} size={narrow ? 17 : 21} width={BOARD_COL} />
-      <Price value={q.ask} text={fmt(q.ask, q.decimals, lang)} color={brand.gold} size={narrow ? 17 : 21} width={BOARD_COL} />
+      <Price value={q.bid} text={fmt(q.bid, q.decimals, lang)} color={brand.onGreen} size={narrow ? 17 : 21} width={BOARD_COL} green />
+      <Price value={q.ask} text={fmt(q.ask, q.decimals, lang)} color={brand.gold} size={narrow ? 17 : 21} width={BOARD_COL} green />
     </Tap>
   );
 });
@@ -204,7 +214,7 @@ export default function Rates() {
             <>
               <Guilloche x={80} y={-85 - top - 60} />
               <View style={styles.boardHead}>
-                <Text size={14} color="#a9beb6" style={{ flex: 1 }}>{t.pinned}</Text>
+                <Text size={14} color="#a9beb6" numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1 }}>{t.pinned}</Text>
                 <Text size={14} color="#a9beb6" style={{ width: BOARD_COL, textAlign: 'right' }}>{t.buy}</Text>
                 <Text size={14} color="#a9beb6" style={{ width: BOARD_COL, textAlign: 'right' }}>{t.sell}</Text>
               </View>

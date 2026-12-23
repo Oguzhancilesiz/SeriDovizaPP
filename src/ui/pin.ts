@@ -3,8 +3,8 @@ import { t } from '@/lib/i18n';
 
 import { tapFeedback, toast } from './kit';
 
-export function pinWithToast(code: string) {
+export function pinWithToast(code: string, haptic = true) {
   const done = togglePin(code);
-  tapFeedback();
+  if (haptic) tapFeedback();
   toast(done === 'full' ? t.pinFull : done === 'pinned' ? t.pinnedToast : t.unpinnedToast);
 }

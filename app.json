@@ -14,7 +14,7 @@
       "bundleIdentifier": "com.seridoviz.app",
       "buildNumber": "1",
       "config": { "usesNonExemptEncryption": false },
-      "infoPlist": { "CFBundleDevelopmentRegion": "en", "CFBundleAllowMixedLocalizations": true }
+      "infoPlist": { "CFBundleDevelopmentRegion": "en", "CFBundleAllowMixedLocalizations": true, "UIViewControllerBasedStatusBarAppearance": true, "UIStatusBarStyle": "UIStatusBarStyleLightContent" }
     },
     "android": {
       "package": "com.seridoviz.app",
