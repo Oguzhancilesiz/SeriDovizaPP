@@ -46,6 +46,13 @@ export function day(ms: number, lang: Lang): string {
   return `${d.getUTCDate()} ${months[lang][d.getUTCMonth()]}`;
 }
 
+const weekdays = {
+  tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+};
+export const weekday = (index: number, lang: Lang) => weekdays[lang][index] ?? '';
+export const weekdayOf = (ms: number, lang: Lang) => weekday(new Date(ms + 3 * 3600_000).getUTCDay(), lang);
+
 export const isToday = (ms: number, now = Date.now()) => Math.floor((ms + 3 * 3600_000) / 86_400_000) === Math.floor((now + 3 * 3600_000) / 86_400_000);
 
 /** True when `current` is older than `required`. Empty or unreadable requirement never blocks. */

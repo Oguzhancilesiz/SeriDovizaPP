@@ -17,3 +17,16 @@ export function convert(amount: number, mode: 'sell' | 'buy', product: Quote, ta
   if (!target) return lira;
   return lira / (mode === 'sell' ? target.ask : target.bid);
 }
+
+/** One key of the keypad: a digit, "." or "back". `fresh` = the amount was not typed yet, so the first digit replaces it. */
+export function pressKey(raw: string, key: string, fresh: boolean): string {
+  if (key === 'back') return raw.slice(0, -1);
+  if (key === '.') return fresh || !raw ? '0.' : raw.includes('.') ? raw : raw + '.';
+  if (fresh || raw === '0') return key;
+  const [int = '', dec] = raw.split('.');
+  if (dec === undefined ? int.length >= 9 : dec.length >= 2) return raw;
+  return raw + key;
+}
+
+/** Steps of the amount ruler: money moves by tens, grams and coins one by one. */
+export const rulerOf = (group: Quote['group'] | undefined) => (group === 'altin' ? { step: 1, max: 500 } : group === 'sarrafiye' ? { step: 1, max: 100 } : { step: 10, max: 5000 });
