@@ -274,6 +274,8 @@ export default function Rates() {
         <RoundButton icon="search" label={t.search} onPress={() => router.push({ pathname: '/sec', params: { side: 'open' } })} />
       </View>
       <View style={{ flex: 1 }}>
+        {/* The dark top continues above the content while it is pulled down. Behind the list, so that it does not cover the refresh sign. */}
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '60%', backgroundColor: c.hero }} />
         <ScrollView
           ref={list}
           stickyHeaderIndices={[1]}
@@ -282,8 +284,6 @@ export default function Rates() {
           refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} tintColor={brand.gold} colors={['#08131A']} progressBackgroundColor={brand.gold} />}
           contentContainerStyle={{ paddingBottom: 28 }}>
           <View onLayout={e => (stuckAt.current = e.nativeEvent.layout.height)}>
-            {/* The dark top continues above the content while it is pulled down */}
-            <View style={{ position: 'absolute', left: 0, right: 0, top: -600, height: 601, backgroundColor: c.hero }} />
             <Hero>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
                 {has
@@ -321,7 +321,7 @@ export default function Rates() {
             </View>
           </View>
 
-          <View>
+          <View style={{ backgroundColor: c.bg }}>
             {late && has && (
               <View style={[styles.banner, { backgroundColor: c.soft }]}>
                 <Icon name="offline" color={c.muted} />

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance } from 'react-native';
 
 import { rulerOf } from '@/data/calc';
@@ -19,6 +19,9 @@ export function Ruler({ amount, group, onChange }: { amount: number; group: Para
   const list = useRef<FlatListInstance>(null);
   const byHand = useRef(false);
   const told = useRef(-1);
+  // Only where the ruler starts: a new offset on every step would stop the finger's own movement.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const start = useMemo(() => ({ x: Math.min(amount, max) / step * GAP, y: 0 }), [step, max]);
   useEffect(() => {
     if (told.current === amount) return;
     byHand.current = false;
@@ -42,13 +45,14 @@ export function Ruler({ amount, group, onChange }: { amount: number; group: Para
         horizontal
         data={groups}
         keyExtractor={String}
-        initialNumToRender={12}
+        // The list does not know where it starts, so it must draw everything up to there, or the ruler is blank under the needle.
+        initialNumToRender={Math.ceil(start.x / (GAP * EACH)) + 8}
         windowSize={5}
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
         snapToInterval={GAP}
         scrollEventThrottle={16}
-        contentOffset={{ x: Math.min(amount / step, max / step) * GAP, y: 0 }}
+        contentOffset={start}
         contentContainerStyle={{ paddingLeft: width / 2 - 1.25, paddingRight: width / 2 }}
         getItemLayout={(_, index) => ({ length: GAP * EACH, offset: GAP * EACH * index, index })}
         onScrollBeginDrag={() => (byHand.current = true)}
