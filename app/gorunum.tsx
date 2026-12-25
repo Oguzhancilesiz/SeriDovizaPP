@@ -18,7 +18,7 @@ export default function Appearance() {
     <Sheet>
       <Text w="bold" size={22} style={{ marginBottom: 8 }}>{t.appearance}</Text>
       {choices.map(k => (
-        <Tap key={k} accessibilityState={{ selected: k === theme }} onPress={() => { tapFeedback(); setTheme(k); router.back(); }} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderColor: c.line }}>
+        <Tap key={k} accessibilityState={{ selected: k === theme }} onPress={() => { tapFeedback(); setTheme(k); router.back(); }} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center' }}>
           <Text w="semibold" style={{ flex: 1 }}>{t[k]}</Text>
           {k === theme && <Icon name="check" color={c.accent} />}
         </Tap>

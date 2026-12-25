@@ -23,17 +23,18 @@ export function Coin({ size }: { size: number }) {
 }
 
 function Bar({ size, silver }: { size: number; silver: boolean }) {
-  const [a, b, line] = silver ? ['#eef1f2', '#a9b3b6', '#869196'] : ['#f0d47e', '#c79c36', '#9c7620'];
+  const [round, a, b, line] = silver ? ['#dfe5e8', '#ffffff', '#93a0a6', '#7d8a90'] : ['#f4db93', '#ffe9a8', '#c48a1c', '#a8730f'];
   const id = 'bar' + useId().replace(/\W/g, '');
   return (
-    <Svg width={size} height={size * 0.6} viewBox="0 0 30 18">
+    <Svg width={size} height={size} viewBox="0 0 40 40">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={a} />
           <Stop offset="1" stopColor={b} />
         </LinearGradient>
       </Defs>
-      <Rect x={0.5} y={0.5} width={29} height={17} rx={3} fill={`url(#${id})`} stroke={line} />
+      <Circle cx={20} cy={20} r={20} fill={round} />
+      <Rect x={8.5} y={12.5} width={23} height={15} rx={3} fill={`url(#${id})`} stroke={line} strokeWidth={0.8} transform="rotate(-14 20 20)" />
     </Svg>
   );
 }
@@ -54,5 +55,5 @@ export function Mark({ icon, size = 36 }: { icon: string; size?: number }) {
     );
   }
   if (flag) return <Image source={flag} style={{ width: size, height: size }} />;
-  return <View style={box}>{kind === 'coin' ? <Coin size={Math.min(size, (Number(extra) || 26) * (size / 34))} /> : <Bar size={size * 0.84} silver={extra === 's'} />}</View>;
+  return <View style={box}>{kind === 'coin' ? <Coin size={Math.min(size, (Number(extra) || 26) * (size / 34))} /> : <Bar size={size} silver={extra === 's'} />}</View>;
 }

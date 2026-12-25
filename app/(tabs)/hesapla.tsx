@@ -1,35 +1,36 @@
 import { useRouter } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { calcStore, convert } from '@/data/calc';
+import { calcStore, convert, pressKey } from '@/data/calc';
 import { timeToAskRating } from '@/data/habits';
 import { quotesStore } from '@/data/quotes';
 import { useStore } from '@/data/store';
-import type { Quote } from '@/data/types';
-import { display, fmt, parseAmount } from '@/lib/format';
+import { display, fmt } from '@/lib/format';
 import { inSentence, lang, nameOf, t } from '@/lib/i18n';
 import { Icon } from '@/ui/Icon';
-import { Guilloche, Segments, tapFeedback, Tap } from '@/ui/kit';
+import { Hero, Segments, tapFeedback, Tap } from '@/ui/kit';
 import { Mark } from '@/ui/Mark';
+import { Ruler } from '@/ui/Ruler';
 import { Text } from '@/ui/Text';
-import { brand } from '@/ui/theme';
+import { brand, useColors } from '@/ui/theme';
 
 /** After a finished calculation, a returning user may be asked to rate the app. The store decides whether to show it. */
 async function askRating() {
   if (Platform.OS === 'web' || !Number(calcStore.get().raw) || !(await StoreReview.hasAction().catch(() => false)) || !timeToAskRating()) return;
-  setTimeout(() => StoreReview.requestReview().catch(() => {}), 1200);
+  StoreReview.requestReview().catch(() => {});
 }
 
-/** Whole coins and grams are traded in small counts, money in hundreds. */
-const quick = (q: Quote | undefined) => (q?.group === 'sarrafiye' ? [1, 2, 5, 10] : q?.group === 'altin' ? [1, 5, 10, 50] : [100, 500, 1500, 5000]);
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'];
 
 export default function Calculate() {
+  const c = useColors();
   const router = useRouter();
   const { top } = useSafeAreaInsets();
-  const box = useRef<TextInputInstance>(null);
+  const { height } = useWindowDimensions();
+  const small = height < 740;
   const { mode, raw, product, target } = useStore(calcStore, s => s);
   const p = useStore(quotesStore, s => s.byCode[product]);
   const g = useStore(quotesStore, s => (target ? s.byCode[target] : undefined));
@@ -37,109 +38,75 @@ export default function Calculate() {
   const amount = Number(raw) || 0;
   const ready = p && (!target || g);
   const result = !amount ? t.enterAmount : !ready ? '…' : `${fmt(convert(amount, mode, p, g ?? null), 2, lang)} ${g ? inSentence(nameOf(g).name) : '₺'}`;
-  const resultLabel = mode === 'sell' ? t.wePay : t.youPay;
 
-  // The keyboard covers the result, so while typing it is shown in a bar right above the keys.
-  const [typing, setTyping] = useState(false);
-  useEffect(() => {
-    const ios = Platform.OS === 'ios';
-    const subs = [Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setTyping(true)), Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => { setTyping(false); askRating(); })];
-    return () => subs.forEach(s => s.remove());
-  }, []);
-
-  const field = (label: string, onPress: () => void, q: Quote | undefined, lira?: boolean) => (
-    <View style={{ flex: lira ? 1.18 : 1 }}>
-      <Text size={15} color={brand.onGreenMuted}>{label}</Text>
-      <Tap accessibilityLabel={`${label}: ${lira && !target ? t.lira : q ? nameOf(q).name : ''}`} onPress={() => { Keyboard.dismiss(); onPress(); }} style={styles.select}>
-        {lira && !target ? <View style={styles.tl}><Text w="semibold" size={15} color="#ffffff">₺</Text></View> : q && <Mark icon={q.icon} size={28} />}
-        <Text w="semibold" color="#12211d" numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1 }}>{lira && !target ? t.lira : q ? nameOf(q).name : ''}</Text>
-        <Icon name="down" size={18} color="#12211d" />
-      </Tap>
-    </View>
-  );
+  // An amount that was not typed here (ruler, another screen) is replaced by the first digit.
+  const [typed, setTyped] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const settle = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(askRating, 4000);
+  };
+  const press = (key: string) => {
+    tapFeedback();
+    const next = pressKey(raw, key, typed !== raw);
+    setTyped(next);
+    calcStore.set({ raw: next });
+    settle();
+  };
+  const pick = (side: 'product' | 'target') => router.push({ pathname: '/sec', params: { side } });
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: brand.green }}>
-      <Guilloche x={-7} y={519} size={1088} />
-      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: top + 14, paddingHorizontal: 18, paddingBottom: 28 }}>
-        <Text w="display" size={31} color={brand.onGreen} accessibilityRole="header">{t.howMuch}</Text>
-        <View style={{ marginVertical: 20 }}>
-          <Segments green items={[{ key: 'sell', label: t.iSell }, { key: 'buy', label: t.iBuy }]} value={mode} onChange={m => calcStore.set({ mode: m })} />
-        </View>
-
-        <Text size={15} color={brand.onGreenMuted}>{t.amount}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TextInput
-            ref={box}
-            value={display(raw, lang)}
-            onChangeText={x => calcStore.set({ raw: parseAmount(x, raw, lang) })}
-            keyboardType="decimal-pad"
-            // On iOS "done" would add a second bar above the keys, in the wrong language.
-            returnKeyType={Platform.OS === 'android' ? 'done' : undefined}
-            placeholder="0"
-            placeholderTextColor="#ffffff59"
-            selectionColor={brand.gold}
-            maxFontSizeMultiplier={1.1}
-            accessibilityLabel={t.amount}
-            style={[styles.input, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
-          />
-          {!!raw && (
-            <Tap accessibilityLabel={t.clear} hitSlop={10} onPress={() => { calcStore.set({ raw: '' }); box.current?.focus(); }} style={styles.clear}>
-              <Icon name="close" size={18} color={brand.onGreenMuted} />
-            </Tap>
-          )}
-        </View>
-        <View style={styles.quick}>
-          {quick(p).map(n => {
-            const on = amount === n;
-            return (
-              <Tap key={n} accessibilityState={{ selected: on }} onPress={() => { tapFeedback(); calcStore.set({ raw: String(n) }); }} style={[styles.chip, on && { borderColor: brand.gold }]}>
-                <Text w="semibold" color={on ? brand.gold : brand.onGreen}>{fmt(n, 0, lang)}</Text>
-              </Tap>
-            );
-          })}
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          {field(t.product, () => router.push({ pathname: '/sec', params: { side: 'product' } }), p)}
-          {field(mode === 'sell' ? t.inReturn : t.payWith, () => router.push({ pathname: '/sec', params: { side: 'target' } }), g, true)}
-        </View>
-
-        <View style={[styles.result, typing && { opacity: 0 }]} accessibilityLiveRegion="polite">
-          <Text size={15} color={brand.onGreenMuted}>{resultLabel}</Text>
-          <Text w="bold" num size={40} color={brand.gold} numberOfLines={1} adjustsFontSizeToFit style={{ marginVertical: 3, letterSpacing: -0.6 }}>
-            {result}
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Hero style={[styles.hero, { paddingTop: top + 8 }]}>
+        <Segments strong items={[{ key: 'sell', label: t.iSell }, { key: 'buy', label: t.iBuy }]} value={mode} onChange={m => calcStore.set({ mode: m })} />
+        <View style={[styles.line, { paddingVertical: small ? 6 : 14 }]}>
+          {p && <Mark icon={p.icon} size={44} />}
+          <Text w="semibold" size={small ? 52 : 70} num={false} color={raw ? brand.onHero : '#FFFFFF59'} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1} accessibilityLabel={`${t.amount} ${display(raw, lang)}`} style={{ flex: 1, letterSpacing: -2.5 }}>
+            {display(raw, lang) || '0'}
           </Text>
-          {p ? (
-            <Text size={15} num color={brand.onGreenMuted}>{t.unit(inSentence(nameOf(p).name), fmt(mode === 'sell' ? p.bid : p.ask, p.decimals, lang))}</Text>
-          ) : (
-            loaded && <Text size={15} color={brand.warn}>{t.priceMissing}</Text>
-          )}
-        </View>
-      </ScrollView>
-      {typing && (
-        <View style={styles.bar} accessibilityLiveRegion="polite">
-          <View style={{ flex: 1 }}>
-            <Text size={14} color={brand.onGreenMuted}>{resultLabel}</Text>
-            <Text w="bold" num size={26} color={brand.gold} numberOfLines={1} adjustsFontSizeToFit style={{ letterSpacing: -0.4 }}>{result}</Text>
-          </View>
-          <Tap onPress={() => Keyboard.dismiss()} style={styles.done}>
-            <Text w="bold" color={brand.onGold}>{t.done}</Text>
+          <Tap hitSlop={12} accessibilityLabel={`${t.pickProduct}: ${p ? nameOf(p).name : ''}`} onPress={() => pick('product')} style={styles.choose}>
+            <Text w="semibold" color={brand.onHero} numberOfLines={2} style={{ flexShrink: 1, textAlign: 'right' }}>{p ? nameOf(p).name : ''}</Text>
+            <Icon name="down" size={17} color={brand.onHero} />
           </Tap>
         </View>
-      )}
-    </KeyboardAvoidingView>
+        <View style={styles.result} accessibilityLiveRegion="polite">
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text size={15} color={brand.onHeroMuted} style={{ flex: 1 }}>{mode === 'sell' ? t.wePay : t.youPay}</Text>
+            <Tap hitSlop={12} accessibilityLabel={`${t.pickTarget} ${g ? nameOf(g).name : t.lira}`} onPress={() => pick('target')} style={styles.choose}>
+              <Text w="semibold" size={15} color={brand.onHero} numberOfLines={1}>{g ? nameOf(g).name : t.lira}</Text>
+              <Icon name="down" size={16} color={brand.onHero} />
+            </Tap>
+          </View>
+          <Text w="semibold" size={small ? 34 : 44} color={brand.gold} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1} style={{ letterSpacing: -1.6, marginVertical: 2 }}>{result}</Text>
+          <Text size={15} color={p || !loaded ? brand.onHeroMuted : brand.warn}>{p ? t.unit(inSentence(nameOf(p).name), fmt(mode === 'sell' ? p.bid : p.ask, p.decimals, lang)) : loaded ? t.priceMissing : ' '}</Text>
+        </View>
+      </Hero>
+      <View style={{ paddingTop: small ? 10 : 18 }}>
+        <Ruler amount={amount} group={p?.group} onChange={n => { calcStore.set({ raw: n ? String(n) : '' }); settle(); }} />
+        {!small && <Text size={13.5} color={c.muted} style={{ textAlign: 'center' }}>{t.slide}</Text>}
+      </View>
+      <View style={styles.keys}>
+        {KEYS.map(k => (
+          <Tap
+            key={k}
+            accessibilityLabel={k === 'back' ? t.backspace : k === '.' ? (lang === 'tr' ? ',' : '.') : k}
+            onPress={() => press(k)}
+            onLongPress={k === 'back' ? () => { tapFeedback(); setTyped(''); calcStore.set({ raw: '' }); } : undefined}
+            style={styles.key}>
+            {k === 'back' ? <Icon name="back" size={27} color={c.ink} /> : <Text w="semibold" size={26} maxFontSizeMultiplier={1.2}>{k === '.' ? (lang === 'tr' ? ',' : '.') : k}</Text>}
+          </Tap>
+        ))}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  input: { flex: 1, padding: 0, height: 66, fontFamily: 'Archivo-Bold', fontSize: 54, letterSpacing: -1, color: '#ffffff', fontVariant: ['tabular-nums'] },
-  clear: { width: 36, height: 36, borderRadius: 18, backgroundColor: brand.green2, alignItems: 'center', justifyContent: 'center' },
-  quick: { flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 20 },
-  chip: { flex: 1, minHeight: 44, borderRadius: 11, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: brand.green2, alignItems: 'center', justifyContent: 'center' },
-  select: { marginTop: 7, minHeight: 54, borderRadius: 12, backgroundColor: '#ffffff', flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12 },
-  tl: { width: 28, height: 28, borderRadius: 14, backgroundColor: brand.green, alignItems: 'center', justifyContent: 'center' },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 9, backgroundColor: brand.green3, borderTopWidth: 1, borderColor: '#ffffff2e' },
-  done: { minHeight: 44, borderRadius: 11, paddingHorizontal: 18, justifyContent: 'center', backgroundColor: brand.gold },
-  result: { marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderColor: '#ffffff2e' },
+  hero: { borderBottomLeftRadius: 34, borderBottomRightRadius: 34, paddingHorizontal: 20, paddingBottom: 20 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  choose: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 140 },
+  result: { borderTopWidth: 1, borderColor: '#FFFFFF24', paddingTop: 14 },
+  keys: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, paddingTop: 4, maxHeight: 290 },
+  key: { width: '33.33%', height: '25%', alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
 });

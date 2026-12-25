@@ -19,7 +19,7 @@ export default function Arrange() {
   const byCode = useStore(quotesStore, s => s.byCode);
   const list = (mine ?? shopBoard).filter(code => byCode[code]);
   const button = (icon: IconName, label: string, off: boolean, run: () => void) => (
-    <Tap accessibilityLabel={label} accessibilityState={{ disabled: off }} disabled={off} onPress={() => { tapFeedback(); run(); }} style={{ width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft, opacity: off ? 0.35 : 1 }}>
+    <Tap accessibilityLabel={label} accessibilityState={{ disabled: off }} disabled={off} onPress={() => { tapFeedback(); run(); }} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft, opacity: off ? 0.35 : 1 }}>
       <Icon name={icon} size={20} color={c.ink} />
     </Tap>
   );
@@ -30,7 +30,7 @@ export default function Arrange() {
       {list.map((code, i) => {
         const name = nameOf(byCode[code]!).name;
         return (
-          <View key={code} style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderColor: c.line }}>
+          <View key={code} style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Mark icon={byCode[code]!.icon} size={30} />
             <Text w="semibold" style={{ flex: 1, marginLeft: 4 }}>{name}</Text>
             {button('up', `${name}: ${t.up}`, i === 0, () => movePin(code, -1))}
