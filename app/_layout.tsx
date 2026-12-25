@@ -46,7 +46,8 @@ export default function Root() {
       <UpdateGate>
         <Stack screenOptions={{ headerShown: false, statusBarStyle: 'light', contentStyle: { backgroundColor: c.bg } }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="urun/[code]" />
+          {/* Back only from the screen edge: on iOS 26 and later a swipe anywhere would close the page while a finger reads the chart. */}
+          <Stack.Screen name="urun/[code]" options={{ fullScreenGestureEnabled: false }} />
           <Stack.Screen name="sec" options={{ ...sheet, sheetAllowedDetents: [0.75, 1] }} />
           <Stack.Screen name="gorunum" options={sheet} />
           <Stack.Screen name="sirala" options={sheet} />
