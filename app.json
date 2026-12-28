@@ -1,0 +1,130 @@
+{
+  "expo": {
+    "name": "Seri Döviz",
+    "slug": "seridoviz",
+    "scheme": "seridoviz",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#08131A",
+    "icon": "./assets/images/icon.png",
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.seridoviz.app",
+      "buildNumber": "3",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleAllowMixedLocalizations": true,
+        "UIViewControllerBasedStatusBarAppearance": true,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
+      },
+      "appleTeamId": "A53G9GSWB7",
+      "associatedDomains": [
+        "applinks:seridoviz.com"
+      ]
+    },
+    "android": {
+      "package": "com.seridoviz.app",
+      "versionCode": 3,
+      "allowBackup": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "monochromeImage": "./assets/images/adaptive-mono.png",
+        "backgroundColor": "#08131A"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "seridoviz.com",
+              "pathPrefix": "/uygulama"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/images/play-icon-512.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#08131A"
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "iosAppId": "ca-app-pub-9718271744556819~1784649403",
+          "androidAppId": "ca-app-pub-9718271744556819~4276090531",
+          "delayAppMeasurementInit": true,
+          "skAdNetworkItems": [
+            "cstr6suwn9.skadnetwork"
+          ]
+        }
+      ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "If you allow this, the ads you see fit you better. The app works the same either way."
+        }
+      ],
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "kisayol_calc": {
+              "foregroundImage": "./assets/images/kisayol-calc.png",
+              "backgroundColor": "#08131A"
+            },
+            "kisayol_map": {
+              "foregroundImage": "./assets/images/kisayol-map.png",
+              "backgroundColor": "#08131A"
+            },
+            "kisayol_call": {
+              "foregroundImage": "./assets/images/kisayol-call.png",
+              "backgroundColor": "#08131A"
+            }
+          }
+        }
+      ],
+      "./plugins/room-kurali",
+      "./plugins/geri-gelis"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "oguzclsz",
+    "extra": {
+      "eas": {
+        "projectId": "eba39191-4857-4345-ade8-0de43c5eeaf7"
+      }
+    }
+  }
+}
